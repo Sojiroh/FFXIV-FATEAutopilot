@@ -298,7 +298,7 @@ public sealed class LiveFateWindow : Window, IDisposable
             return;
         }
         var destination = FateGround.Project(fate.Position) ?? fate.Position;
-        instance.PathfindAndMoveTo(destination, Svc.Condition[ConditionFlag.InFlight]);
+        instance.MoveTo(destination, Svc.Condition[ConditionFlag.InFlight]);
     }
 
     private void DrawSession(AutoFateController controller, float width)

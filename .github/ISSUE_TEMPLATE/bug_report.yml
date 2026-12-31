@@ -63,9 +63,9 @@ body:
   - type: input
     id: companion-plugins
     attributes:
-      label: vnavmesh, BossMod and TextAdvance versions
+      label: MappingTheRealm, BossMod and TextAdvance versions
       description: Shown in `/xlplugins`. Mention BossMod Reborn if that is the one you run.
-      placeholder: "vnavmesh 0.0.0.0, BossMod Reborn 0.0.0.0, TextAdvance 0.0.0.0"
+      placeholder: "MappingTheRealm 0.0.0.0, BossMod Reborn 0.0.0.0, TextAdvance 0.0.0.0"
 
   - type: dropdown
     id: stage

@@ -7,6 +7,7 @@ internal static class ChangelogData
 {
     public static readonly ChangelogEntry[] Entries = new ChangelogEntry[]
     {
+        new ChangelogEntry("2.23.0.0", "2026-12-31", L.Changelog.Release22300),
         new ChangelogEntry("2.22.0.0", "2026-10-21", L.Changelog.Release22200),
         new ChangelogEntry("2.21.3.0", "2026-10-21", L.Changelog.Release22130),
         new ChangelogEntry("2.21.2.0", "2026-10-19", L.Changelog.Release22120),

@@ -10,7 +10,7 @@ public static class ExternalPlugins
 {
     public static readonly IReadOnlyDictionary<ExternalPlugin, ExternalPluginInfo> Catalog = new Dictionary<ExternalPlugin, ExternalPluginInfo>
     {
-        [ExternalPlugin.Vnavmesh] = new ExternalPluginInfo("vnavmesh", "vnavmesh", "https://puni.sh/api/repository/veyn", "Pathfinding and movement to FATEs.", Required: true),
+        [ExternalPlugin.MappingTheRealm] = new ExternalPluginInfo("MappingTheRealm", "MappingTheRealm", "https://love.puni.sh/ment.json", "Pathfinding and movement to FATEs.", Required: true),
         [ExternalPlugin.BossMod] = new ExternalPluginInfo("BossMod", "BossMod", "https://puni.sh/api/repository/veyn", "Auto-rotation, targeting, and dodging during FATE combat.", Required: true, new string[] { "BossModReborn" }),
         [ExternalPlugin.TextAdvance] = new ExternalPluginInfo("TextAdvance", "TextAdvance", "https://raw.githubusercontent.com/NightmareXIV/MyDalamudPlugins/main/pluginmaster.json", "Talk-skip during Collect FATE turn-ins (scoped, only enabled mid-Collect).", Required: true)
     };

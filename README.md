@@ -75,7 +75,7 @@ https://sojiroh.github.io/SojirohPlugins/pluginmaster.json
 
 Tick **Enabled**, click **+**, then **Save and Close**. Open `/xlplugins` → **All Plugins**, search for **FATE Autopilot**, and install.
 
-The plugin needs a few helpers for movement and combat to be installed and loaded: **vnavmesh** (pathfinding and movement to FATEs), **BossMod** or BossMod Reborn (combat rotation, targeting and dodging) and **TextAdvance** (talk-skip during Collect FATE turn-ins). Open `/fta deps` after install to see the list and one-click each missing one.
+The plugin needs a few helpers for movement and combat to be installed and loaded: **MappingTheRealm** (pathfinding and movement to FATEs, from `https://love.puni.sh/ment.json`), **BossMod** or BossMod Reborn (combat rotation, targeting and dodging) and **TextAdvance** (talk-skip during Collect FATE turn-ins). Open `/fta deps` after install to see the list and one-click each missing one.
 
 ## Commands
 

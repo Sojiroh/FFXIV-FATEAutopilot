@@ -161,7 +161,7 @@ public abstract partial class AutoCommon
         {
             return;
         }
-        var reachablePoint = NavmeshIPC.Instance.NearestPointReachable(start, 30f, 30f);
+        var reachablePoint = NavmeshIPC.Instance.NearestPoint(start, 30f, 30f);
         if (reachablePoint is not { } dest)
         {
             Warn(scope + ": in the water (" + ConditionTag() + ") with no reachable mesh point to climb out at; teleport may fail");

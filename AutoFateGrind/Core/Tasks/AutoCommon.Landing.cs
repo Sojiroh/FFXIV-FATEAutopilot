@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Threading.Tasks;
 using AutoFateGrind.Core.Game.Watchers;
@@ -146,7 +145,7 @@ public abstract partial class AutoCommon
             Y = localPlayer.Position.Y + LandingBackOffMeters
         };
         Diag($"{scope}: backing off {LandingBackOffMeters:F0}m upward");
-        NavmeshIPC.Instance.MoveAlong(new List<Vector3>(1) { backOffPoint }, fly: true);
+        NavmeshIPC.Instance.MoveAlong([backOffPoint], fly: true);
         await DelayMs(LandingBackOffMs);
         NavmeshIPC.Instance.Stop();
     }

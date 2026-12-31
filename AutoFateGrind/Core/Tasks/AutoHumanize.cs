@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -255,7 +254,7 @@ internal sealed class AutoHumanize(BreakPlan plan, int durationMs) : AutoCommon
             var angle = rng.NextDouble() * Math.PI * 2.0;
             var radius = minR + (float)rng.NextDouble() * (maxR - minR);
             var position = new Vector3(from.X + (float)Math.Cos(angle) * radius, from.Y, from.Z + (float)Math.Sin(angle) * radius);
-            var snapped = NavmeshIPC.Instance.NearestPointReachable(position, CandidateHalfExtentXZ, CandidateHalfExtentY);
+            var snapped = NavmeshIPC.Instance.NearestPoint(position, CandidateHalfExtentXZ, CandidateHalfExtentY);
             if (!snapped.HasValue || Vector3.Distance(snapped.Value, from) < minR * 0.5f)
             {
                 continue;
@@ -270,11 +269,11 @@ internal sealed class AutoHumanize(BreakPlan plan, int durationMs) : AutoCommon
         return null;
     }
 
-    private async Task<List<Vector3>?> QueryWalkRoute(Vector3 from, Vector3 to)
+    private async Task<Vector3[]?> QueryWalkRoute(Vector3 from, Vector3 to)
     {
         using CancellationTokenSource cancel = CancellationTokenSource.CreateLinkedTokenSource(CancelToken);
         cancel.CancelAfter(RouteQueryTimeoutMs);
-        var pending = NavmeshIPC.Instance.Pathfind(from, to, fly: false, cancel.Token);
+        var pending = NavmeshIPC.Instance.WalkingPath(from, to, cancel.Token);
         if (pending == null)
         {
             return null;
@@ -290,19 +289,19 @@ internal sealed class AutoHumanize(BreakPlan plan, int durationMs) : AutoCommon
         return pending.IsCompletedSuccessfully ? pending.Result : null;
     }
 
-    private static string? RejectRoute(List<Vector3>? route, Vector3 from, Vector3 dest)
+    private static string? RejectRoute(Vector3[]? route, Vector3 from, Vector3 dest)
     {
-        if (route == null || route.Count < 2)
+        if (route == null || route.Length == 0)
         {
             return "no route";
         }
-        var tailMeters = Vector3.Distance(route[^2], route[^1]);
-        if (tailMeters > PartialRouteGapMeters)
+        var shortMeters = Vector3.Distance(route[^1], dest);
+        if (shortMeters > PartialRouteGapMeters)
         {
-            return $"route stops {tailMeters:F1}m short of the target (partial path)";
+            return $"route stops {shortMeters:F1}m short of the target (partial path)";
         }
         var pathMeters = Vector3.Distance(from, route[0]);
-        for (var i = 1; i < route.Count; i++)
+        for (var i = 1; i < route.Length; i++)
         {
             pathMeters += Vector3.Distance(route[i - 1], route[i]);
         }

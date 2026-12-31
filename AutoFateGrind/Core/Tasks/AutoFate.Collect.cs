@@ -304,7 +304,7 @@ public sealed partial class AutoFate
             return false;
         }
         Status = "Walking to a " + fateName + " item";
-        AutoCommon.Diag($"Collect FATE {fateId} ({fateName}): pickup {pickupId:X} {distance:F0}m away has not come closer in {5}s (BossMod's FATE helper pushes straight at it through walls); walking there with vnav");
+        AutoCommon.Diag($"Collect FATE {fateId} ({fateName}): pickup {pickupId:X} {distance:F0}m away has not come closer in {5}s (BossMod's FATE helper pushes straight at it through walls); walking there with MappingTheRealm");
         EndRingChase(preset);
         bool parkedPickup = BossModIPC.Instance.AddTransientStrategy(preset, "BossMod.Autorotation.MiscAI.FateUtils", "Collect", "Disabled");
         try

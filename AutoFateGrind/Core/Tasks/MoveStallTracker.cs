@@ -17,15 +17,7 @@ internal sealed class MoveStallTracker
 {
     private Vector3? anchor;
 
-    private Vector3? target;
-
-    private float bestTargetDistance = float.MaxValue;
-
-    private int lastWaypointCount;
-
     private bool followedOnce;
-
-    private bool pathInterrupted;
 
     private bool jumpedOutOfWedge;
 
@@ -62,10 +54,6 @@ internal sealed class MoveStallTracker
         }
         if (!followingPath)
         {
-            if (followedOnce)
-            {
-                pathInterrupted = true;
-            }
             if (!followedOnce || !navBusy)
             {
                 navWedgeSinceMs = tickCount;
@@ -73,8 +61,7 @@ internal sealed class MoveStallTracker
             return StallKind.None;
         }
         followedOnce = true;
-        var waypointCount = navmesh.NumWaypoints();
-        if ((waypointCount == -1) ? DisplacedFromAnchor(position) : ClosedOnWaypoint(navmesh, waypointCount, position))
+        if (DisplacedFromAnchor(position))
         {
             navWedgeSinceMs = tickCount;
             return StallKind.None;
@@ -88,7 +75,7 @@ internal sealed class MoveStallTracker
             jumpedOutOfWedge = true;
             navWedgeSinceMs = tickCount;
             AutoCommon.UseGeneralAction(AutoCommon.JumpGeneralActionId);
-            RunLog.Info($"No progress toward the next waypoint in {StuckDetector.NavWedgeTimeoutMs / 1000}s at {position}; jumping once before giving up on the move");
+            RunLog.Info($"No progress along the path in {StuckDetector.NavWedgeTimeoutMs / 1000}s at {position}; jumping once before giving up on the move");
             return StallKind.None;
         }
         return StallKind.NavWedge;
@@ -104,35 +91,6 @@ internal sealed class MoveStallTracker
             return false;
         }
         anchor = pos;
-        return true;
-    }
-
-    private bool ClosedOnWaypoint(NavmeshIPC nav, int count, Vector3 pos)
-    {
-        var reachedWaypoint = target is not null && !pathInterrupted && count < lastWaypointCount;
-        var retargeted = target is null || pathInterrupted || count > lastWaypointCount;
-        if (reachedWaypoint | retargeted)
-        {
-            pathInterrupted = false;
-            lastWaypointCount = count;
-            target = nav.CurrentWaypoint();
-            bestTargetDistance = target is { } targetPoint ? Vector3.Distance(pos, targetPoint) : float.MaxValue;
-            if (target is null)
-            {
-                return DisplacedFromAnchor(pos);
-            }
-            return reachedWaypoint;
-        }
-        if (target is null)
-        {
-            return DisplacedFromAnchor(pos);
-        }
-        var newDistance = Vector3.Distance(pos, target!.Value);
-        if (newDistance >= bestTargetDistance - StuckDetector.ProgressEpsilonMeters)
-        {
-            return false;
-        }
-        bestTargetDistance = newDistance;
         return true;
     }
 }

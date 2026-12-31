@@ -62,7 +62,7 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
             return;
         }
         var localPlayer = ECommons.DalamudServices.Svc.Objects.LocalPlayer;
-        if (localPlayer == null || Vector3.Distance(localPlayer.Position, dest) < Math.Max(config.Tolerance.GetValueOrDefault(), NavmeshIPC.Instance.GetTolerance()))
+        if (localPlayer == null || Vector3.Distance(localPlayer.Position, dest) < Math.Max(config.Tolerance.GetValueOrDefault(), PathToleranceMeters))
         {
             return;
         }
@@ -171,6 +171,8 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
 
     private const float DefaultArriveMeters = 3f;
 
+    private const float PathToleranceMeters = 0.25f;
+
     private const float TeleportCastSeconds = 5f;
 
     private const uint FlyingMountRouletteGeneralActionId = 24u;
@@ -180,7 +182,7 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
     private async Task Navigate(Vector3 destination, MovementConfig config, Func<bool>? stopCondition)
     {
         await WaitUntil(() => IPlayerCharacterExtensions.get_Available(Player), "WaitingForPlayer");
-        var tolerance = Math.Max(config.Tolerance.GetValueOrDefault(), Navmesh.GetTolerance());
+        var tolerance = Math.Max(config.Tolerance.GetValueOrDefault(), PathToleranceMeters);
         if (Player.WithinRange(destination, tolerance))
         {
             return;
@@ -196,20 +198,18 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
         await WaitWhile(Navmesh.IsPathfinding, "WaitingForInProgressCalls");
         CancelToken.ThrowIfCancellationRequested();
         var fly = IPlayerCharacterExtensions.get_InFlight(Player) || (config.Movement.HasFlag(MovementOptions.Fly) && Control.CanFly);
-        ErrorIf(!Navmesh.PathfindAndMoveCloseTo(destination, fly, config.Tolerance ?? DefaultArriveMeters), $"Failed to start pathfinding to destination [#{ECommons.DalamudServices.Svc.ClientState.TerritoryType} - {destination}]");
+        // The route runs to the exact point; the wait below ends it once the player is close enough.
+        var arriveWithin = Math.Max(config.Tolerance ?? DefaultArriveMeters, PathToleranceMeters);
+        ErrorIf(!Navmesh.MoveTo(destination, fly), $"Failed to start pathfinding to destination [#{ECommons.DalamudServices.Svc.ClientState.TerritoryType} - {destination}]");
         Status = $"Moving to {destination}";
         using (new OnDispose(Navmesh.Stop))
         {
             await NextFrame();
             await WaitWhile(() =>
             {
-                if (!Player.WithinRange(destination, tolerance) && stopCondition?.Invoke() != true)
+                if (!Player.WithinRange(destination, arriveWithin) && stopCondition?.Invoke() != true)
                 {
-                    if (!Navmesh.IsMovePending())
-                    {
-                        return Navmesh.IsRunning();
-                    }
-                    return true;
+                    return Navmesh.HasRoute || Navmesh.IsRunning();
                 }
                 return false;
             }, "Navigate");
@@ -384,7 +384,7 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
         }
         if (IPlayerCharacterExtensions.get_InFlight(Player))
         {
-            if (Navmesh.NearestPointReachable(Player.Position) is { } landingPoint)
+            if (Navmesh.NearestPoint(Player.Position) is { } landingPoint)
             {
                 await Navigate(landingPoint, MovementConfig.Everything, null);
             }
@@ -415,11 +415,6 @@ internal sealed class MoveOp(Func<MoveOp, Task> body) : AutoTask
     private async Task StopPathfinding()
     {
         Navmesh.Stop();
-        if (!Navmesh.IsMovePending())
-        {
-            return;
-        }
-        await WaitWhile(Navmesh.IsMovePending, "WaitForPathfindingStop");
-        Navmesh.Stop();
+        await WaitWhile(() => Navmesh.HasRoute, "WaitForPathfindingStop");
     }
 }

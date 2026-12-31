@@ -27,7 +27,7 @@ public sealed partial class AutoFate
         Vector3 dest = projectedDest ?? plannedDest;
         if (!projectedDest.HasValue)
         {
-            AutoCommon.Diag($"Could not project FATE {fate.Id} dest {plannedDest} or its centre onto the navmesh; vnav may struggle");
+            AutoCommon.Diag($"Could not project FATE {fate.Id} dest {plannedDest} or its centre onto the navmesh; MappingTheRealm may struggle");
         }
         uint targetId = fate.Id;
         string fateName = fate.Name;

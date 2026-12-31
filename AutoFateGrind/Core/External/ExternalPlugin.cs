@@ -2,7 +2,7 @@ namespace AutoFateGrind.Core.External;
 
 public enum ExternalPlugin
 {
-    Vnavmesh,
+    MappingTheRealm,
     BossMod,
     TextAdvance
 }

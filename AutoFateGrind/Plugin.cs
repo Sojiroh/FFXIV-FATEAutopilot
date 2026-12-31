@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Threading.Tasks;
 using AutoFateGrind.Core;
 using AutoFateGrind.Core.Debug;
 using AutoFateGrind.Core.Game.SharedFates;
@@ -39,8 +38,6 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
 
     private readonly CommandInfo aliasCommand;
 
-    private readonly EventHandler<UnobservedTaskExceptionEventArgs> unobservedTaskHandler;
-
     [PluginService]
     internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
 
@@ -71,8 +68,6 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
         CLibMain.Init(PluginInterface, this, CLibModule.Automation);
         SharedFateProgress.Initialize();
         TeleportRefusals.Initialize();
-        unobservedTaskHandler = OnUnobservedTaskException;
-        TaskScheduler.UnobservedTaskException += unobservedTaskHandler;
         Configuration = (PluginInterface.GetPluginConfig() as Configuration) ?? new Configuration();
         Cfg = Configuration;
         if (Configuration.MigrateGoal())
@@ -122,22 +117,8 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
         }
     }
 
-    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
-    {
-        if (e.Observed)
-        {
-            return;
-        }
-        if (e.Exception.ToString().Contains("Navmesh.IPCProvider"))
-        {
-            e.SetObserved();
-            RunLog.Debug("Observed vnavmesh IPC task fault: " + e.Exception.GetBaseException().Message);
-        }
-    }
-
     public void Dispose()
     {
-        TaskScheduler.UnobservedTaskException -= unobservedTaskHandler;
         PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;

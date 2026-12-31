@@ -14,8 +14,6 @@ internal static class StuckDetector
 
     internal const int NavWedgeTimeoutMs = 3000;
 
-    internal const float ProgressEpsilonMeters = 1f;
-
     private const int AirborneFreezeMs = 2000;
 
     private const float AirborneFreezeMeters = 0.25f;

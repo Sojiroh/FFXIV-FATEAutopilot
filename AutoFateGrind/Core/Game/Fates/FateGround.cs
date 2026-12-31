@@ -14,7 +14,7 @@ internal static class FateGround
     public static Vector3? Project(Vector3 point)
     {
         var navmesh = NavmeshIPC.Instance;
-        return navmesh.NearestPointReachable(point, HalfExtentXZ, NearHalfExtentY) ?? navmesh.NearestPointReachable(point, HalfExtentXZ, RingHalfExtentY);
+        return navmesh.NearestPoint(point, HalfExtentXZ, NearHalfExtentY) ?? navmesh.NearestPoint(point, HalfExtentXZ, RingHalfExtentY);
     }
 
     public static float HorizontalDistance(Vector3 from, Vector3 to) => Vector2.Distance(new Vector2(from.X, from.Z), new Vector2(to.X, to.Z));

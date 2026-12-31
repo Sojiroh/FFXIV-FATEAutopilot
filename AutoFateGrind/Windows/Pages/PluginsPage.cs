@@ -46,7 +46,7 @@ internal sealed class PluginsPage
     {
         return plugin switch
         {
-            ExternalPlugin.Vnavmesh => Loc.T(L.Plugins.PurposeVnavmesh),
+            ExternalPlugin.MappingTheRealm => Loc.T(L.Plugins.PurposeMappingTheRealm),
             ExternalPlugin.BossMod => Loc.T(L.Plugins.PurposeBossMod),
             ExternalPlugin.TextAdvance => Loc.T(L.Plugins.PurposeTextAdvance),
             _ => ExternalPlugins.Catalog[plugin].Purpose,

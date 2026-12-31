@@ -434,7 +434,7 @@ public sealed partial class AutoFate
     {
         idle.CountReposition();
         Status = "Closing on " + fateName;
-        AutoCommon.Diag($"Engagement idle on FATE {fateId} ({fateName}) for {8}s with nothing in reach; walking to the nearest mob with vnav (attempt {idle.Repositions}/{3}; {DescribeEngageSituation(fateId, idle.Meters)})");
+        AutoCommon.Diag($"Engagement idle on FATE {fateId} ({fateName}) for {8}s with nothing in reach; walking to the nearest mob with MappingTheRealm (attempt {idle.Repositions}/{3}; {DescribeEngageSituation(fateId, idle.Meters)})");
         if (!FateMobScanner.IsTargetingMobOf(fateId) && Svc.Objects.LocalPlayer is { } localPlayer && FateMobScanner.TargetNearest(fateId, localPlayer.Position))
         {
             AutoCommon.Diag($"No mob of FATE {fateId} ({fateName}) was targeted; targeted the nearest one");
